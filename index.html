@@ -1,49 +1,47 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <title>催眠鬼脸</title>
-  <style>
-    body {
-      margin: 0; background: black; display: flex; justify-content: center; align-items: center; height: 100vh;
-      overflow: hidden;
-      flex-direction: column;
-    }
-    #hypnosis {
-      width: 200px;
-      display: block;
-    }
-    #scary-face {
-      width: 300px;
-      display: none;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      animation: shake 0.5s infinite;
-      z-index: 10;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-      25% { transform: translate(-48%, -52%) rotate(-10deg); }
-      50% { transform: translate(-52%, -48%) rotate(10deg); }
-      75% { transform: translate(-48%, -52%) rotate(-10deg); }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>催眠鬼脸</title>
+<style>
+  body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;flex-direction:column;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #hypnosis{width:min(55vw,260px);display:block;animation:slowzoom 6s ease-in-out infinite alternate}
+  @keyframes slowzoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+  #hint{color:#444;font:14px sans-serif;margin-top:28px;letter-spacing:.35em;transition:opacity 1.2s}
+  #scary-face{width:min(88vw,520px);display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:shake .45s infinite;z-index:10}
+  @keyframes shake{
+    0%,100%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+    25%{transform:translate(-48%,-52%) rotate(-9deg) scale(1.06)}
+    50%{transform:translate(-52%,-48%) rotate(9deg) scale(1.12)}
+    75%{transform:translate(-48%,-52%) rotate(-9deg) scale(1.06)}
+  }
+  #blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}
+</style>
 </head>
 <body>
-  <img id="hypnosis" src="hypnosis.gif" alt="催眠圈" />
-  <img id="scary-face" src="scary-face.png" alt="鬼脸" />
-  <audio id="scream" src="scream.mp3" preload="auto"></audio>
-
-  <script>
-    document.body.addEventListener('click', () => {
-      setTimeout(() => {
-        document.getElementById('hypnosis').style.display = 'none';
-        document.getElementById('scary-face').style.display = 'block';
-        document.getElementById('scream').play();
-      }, 3000);
-    }, { once: true });
-  </script>
+  <!-- 预览版：素材直接引用仓库原文件；正式推送时改回相对路径 hypnosis.gif 等 -->
+  <img id="hypnosis" src="https://raw.githubusercontent.com/Yatuori/scare-page/2d1bbed6df09e2a66d88da68c06c99c295d231de/hypnosis.gif" alt="催眠圈" />
+  <div id="hint">盯 着 圆 圈 看</div>
+  <img id="scary-face" src="https://raw.githubusercontent.com/Yatuori/scare-page/2d1bbed6df09e2a66d88da68c06c99c295d231de/scary-face.png" alt="鬼脸" />
+  <audio id="scream" src="https://raw.githubusercontent.com/Yatuori/scare-page/2d1bbed6df09e2a66d88da68c06c99c295d231de/scream.mp3" preload="auto"></audio>
+  <div id="blackout"></div>
+<script>
+  document.body.addEventListener('click', () => {
+    // 点击即全屏，手机上也能触发
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+    document.getElementById('hint').style.opacity = '0';
+    // 随机 2.5~6 秒，不再是固定 3 秒，猜不到哪一下跳
+    const delay = 2500 + Math.random() * 3500;
+    setTimeout(() => {
+      document.getElementById('hypnosis').style.display = 'none';
+      document.getElementById('scary-face').style.display = 'block';
+      const s = document.getElementById('scream');
+      s.currentTime = 0; s.play().catch(()=>{});
+      // 尖叫后黑屏收尾，不停在鬼脸上
+      setTimeout(() => { document.getElementById('blackout').style.opacity = '1'; }, 2600);
+    }, delay);
+  }, { once: true });
+</script>
 </body>
 </html>
